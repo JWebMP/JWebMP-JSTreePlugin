@@ -16,7 +16,7 @@ public class JSTreeNodeSelectedOptions<J extends JSTreeNodeSelectedOptions<J>>
 	private List<String> children;
 	@JsonIgnoreProperties("childrenD")
 	private List<String> childrenD;
-	private JSTreeNodeStateOptions state;
+	private JSTreeNodeStateOptions<?> state;
 	private String text;
 
 	/**
@@ -35,9 +35,11 @@ public class JSTreeNodeSelectedOptions<J extends JSTreeNodeSelectedOptions<J>>
 	 * @param parents
 	 * 		Value to set for property 'parents'.
 	 */
-	public void setParents(List<String> parents)
+	@SuppressWarnings("unchecked")
+	public J setParents(List<String> parents)
 	{
 		this.parents = parents;
+		return (J) this;
 	}
 
 	/**
@@ -56,9 +58,11 @@ public class JSTreeNodeSelectedOptions<J extends JSTreeNodeSelectedOptions<J>>
 	 * @param children
 	 * 		Value to set for property 'children'.
 	 */
-	public void setChildren(List<String> children)
+	@SuppressWarnings("unchecked")
+	public J setChildren(List<String> children)
 	{
 		this.children = children;
+		return (J) this;
 	}
 
 	/**
@@ -77,9 +81,11 @@ public class JSTreeNodeSelectedOptions<J extends JSTreeNodeSelectedOptions<J>>
 	 * @param childrenD
 	 * 		Value to set for property 'childrenD'.
 	 */
-	public void setChildrenD(List<String> childrenD)
+	@SuppressWarnings("unchecked")
+	public J setChildrenD(List<String> childrenD)
 	{
 		this.childrenD = childrenD;
+		return (J) this;
 	}
 
 	/**
@@ -87,7 +93,7 @@ public class JSTreeNodeSelectedOptions<J extends JSTreeNodeSelectedOptions<J>>
 	 *
 	 * @return Value for property 'state'.
 	 */
-	public JSTreeNodeStateOptions getState()
+	public JSTreeNodeStateOptions<?> getState()
 	{
 		return state;
 	}
@@ -98,9 +104,11 @@ public class JSTreeNodeSelectedOptions<J extends JSTreeNodeSelectedOptions<J>>
 	 * @param state
 	 * 		Value to set for property 'state'.
 	 */
-	public void setState(JSTreeNodeStateOptions state)
+	@SuppressWarnings("unchecked")
+	public J setState(JSTreeNodeStateOptions<?> state)
 	{
 		this.state = state;
+		return (J) this;
 	}
 
 	/**
@@ -119,8 +127,10 @@ public class JSTreeNodeSelectedOptions<J extends JSTreeNodeSelectedOptions<J>>
 	 * @param text
 	 * 		Value to set for property 'text'.
 	 */
-	public void setText(String text)
+	@SuppressWarnings("unchecked")
+	public J setText(String text)
 	{
 		this.text = text;
+		return (J) this;
 	}
 }

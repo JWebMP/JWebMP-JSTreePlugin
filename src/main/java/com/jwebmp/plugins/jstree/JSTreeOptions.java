@@ -20,7 +20,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.jwebmp.core.htmlbuilder.javascript.JavaScriptPart;
 import com.jwebmp.plugins.jstree.enumerations.JSTreePlugins;
-import com.jwebmp.plugins.jstree.events.onchangedevent.JSTreeOnChangedAdapter;
 import com.jwebmp.plugins.jstree.options.*;
 
 import jakarta.validation.constraints.NotNull;
@@ -29,8 +28,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-import static com.guicedee.services.jsonrepresentation.json.StaticStrings.STRING_HASH;
-import static com.jwebmp.core.utilities.StaticStrings.*;
+import static com.guicedee.modules.services.jsonrepresentation.json.StaticStrings.STRING_HASH;
+import static com.guicedee.modules.services.jsonrepresentation.json.StaticStrings.*;
 
 /**
  * Holds all jstree related functions and variables, including the actual class and methods to create, access and manipulate instances.
@@ -99,7 +98,7 @@ public class JSTreeOptions<J extends JSTreeOptions<J>>
 	 * This plugin makes it possible to drag and drop tree nodes and rearrange the tree.
 	 */
 	@JsonProperty("dnd")
-	private JSTreeDragAndDropOptions dragAndDrop;
+	private JSTreeDragAndDropOptions<?> dragAndDrop;
 	/**
 	 * This plugin makes it possible to load nodes in a single request (used with lazy loading).
 	 */
@@ -209,27 +208,42 @@ public class JSTreeOptions<J extends JSTreeOptions<J>>
 	 * changed, which will
 	 * give information about selected and deselected nodes since the last changed.jstree event
 	 *
-	 * @param tree
 	 * @param extendedChangeDetails
 	 * 		if on or off
-	 * @param event
-	 * 		The event needed if enabled
 	 *
 	 * @return
 	 */
 	@SuppressWarnings("unchecked")
 	@NotNull
-	public J setExtendedChangeDetails(JSTree<?> tree, boolean extendedChangeDetails, JSTreeOnChangedAdapter event)
+	public J setExtendedChangeDetails(boolean extendedChangeDetails)
 	{
 		this.extendedChangeDetails = extendedChangeDetails;
 		if (this.extendedChangeDetails)
 		{
-			tree.addEvent(event);
-			getPlugins().add(JSTreePlugins.Changed);
+			addPlugin(JSTreePlugins.Changed);
 		}
 		else
 		{
 			getPlugins().remove(JSTreePlugins.Changed);
+		}
+		return (J) this;
+	}
+
+	/**
+	 * Enables a plugin. Enabling a plugin that is already enabled has no effect, jsTree would otherwise initialise it twice.
+	 *
+	 * @param plugin
+	 * 		The plugin to enable
+	 *
+	 * @return this
+	 */
+	@SuppressWarnings("unchecked")
+	@NotNull
+	public J addPlugin(JSTreePlugins plugin)
+	{
+		if (plugin != null && !getPlugins().contains(plugin))
+		{
+			getPlugins().add(plugin);
 		}
 		return (J) this;
 	}
@@ -283,7 +297,7 @@ public class JSTreeOptions<J extends JSTreeOptions<J>>
 		if (checkbox == null)
 		{
 			checkbox = new JSTreeCheckboxOptions<>();
-			getPlugins().add(JSTreePlugins.Checkbox);
+			addPlugin(JSTreePlugins.Checkbox);
 		}
 		return checkbox;
 	}
@@ -311,7 +325,7 @@ public class JSTreeOptions<J extends JSTreeOptions<J>>
 	{
 		if (checkbox != null)
 		{
-			getPlugins().add(JSTreePlugins.Checkbox);
+			addPlugin(JSTreePlugins.Checkbox);
 		}
 		this.checkbox = checkbox;
 		return (J) this;
@@ -327,7 +341,7 @@ public class JSTreeOptions<J extends JSTreeOptions<J>>
 		if (contextMenu == null)
 		{
 			contextMenu = new JSTreeContextMenuOptions<>();
-			getPlugins().add(JSTreePlugins.ContextMenu);
+			addPlugin(JSTreePlugins.ContextMenu);
 		}
 		return contextMenu;
 	}
@@ -343,7 +357,7 @@ public class JSTreeOptions<J extends JSTreeOptions<J>>
 	{
 		if (contextMenu != null)
 		{
-			getPlugins().add(JSTreePlugins.ContextMenu);
+			addPlugin(JSTreePlugins.ContextMenu);
 		}
 		this.contextMenu = contextMenu;
 		return (J) this;
@@ -354,12 +368,12 @@ public class JSTreeOptions<J extends JSTreeOptions<J>>
 	 *
 	 * @return
 	 */
-	public JSTreeDragAndDropOptions getDragAndDrop()
+	public JSTreeDragAndDropOptions<?> getDragAndDrop()
 	{
 		if (dragAndDrop == null)
 		{
-			dragAndDrop = new JSTreeDragAndDropOptions();
-			getPlugins().add(JSTreePlugins.DnD);
+			dragAndDrop = new JSTreeDragAndDropOptions<>();
+			addPlugin(JSTreePlugins.DnD);
 		}
 		return dragAndDrop;
 	}
@@ -371,12 +385,12 @@ public class JSTreeOptions<J extends JSTreeOptions<J>>
 	 */
 	@SuppressWarnings("unchecked")
 	@NotNull
-	public J setDragAndDrop(JSTreeDragAndDropOptions dragAndDrop)
+	public J setDragAndDrop(JSTreeDragAndDropOptions<?> dragAndDrop)
 	{
 		this.dragAndDrop = dragAndDrop;
 		if (dragAndDrop != null)
 		{
-			getPlugins().add(JSTreePlugins.DnD);
+			addPlugin(JSTreePlugins.DnD);
 		}
 		return (J) this;
 	}
@@ -391,8 +405,8 @@ public class JSTreeOptions<J extends JSTreeOptions<J>>
 		if (massLoad == null)
 		{
 			massLoad = new JSTreeAjaxConfigOptions<>();
-			getPlugins().add(JSTreePlugins.Massload);
-			getPlugins().add(JSTreePlugins.State);
+			addPlugin(JSTreePlugins.Massload);
+			addPlugin(JSTreePlugins.State);
 		}
 		return massLoad;
 	}
@@ -409,8 +423,8 @@ public class JSTreeOptions<J extends JSTreeOptions<J>>
 		this.massLoad = massLoad;
 		if (massLoad != null)
 		{
-			getPlugins().add(JSTreePlugins.Massload);
-			getPlugins().add(JSTreePlugins.State);
+			addPlugin(JSTreePlugins.Massload);
+			addPlugin(JSTreePlugins.State);
 		}
 		return (J) this;
 	}
@@ -441,7 +455,7 @@ public class JSTreeOptions<J extends JSTreeOptions<J>>
 		this.search = search;
 		if (search != null)
 		{
-			getPlugins().add(JSTreePlugins.Search);
+			addPlugin(JSTreePlugins.Search);
 		}
 		return (J) this;
 	}
@@ -468,7 +482,7 @@ public class JSTreeOptions<J extends JSTreeOptions<J>>
 		this.sort = sort;
 		if (sort)
 		{
-			getPlugins().add(JSTreePlugins.Sort);
+			addPlugin(JSTreePlugins.Sort);
 		}
 		return (J) this;
 	}
@@ -499,7 +513,7 @@ public class JSTreeOptions<J extends JSTreeOptions<J>>
 		this.state = state;
 		if (state != null)
 		{
-			getPlugins().add(JSTreePlugins.State);
+			addPlugin(JSTreePlugins.State);
 		}
 		return (J) this;
 	}
@@ -526,7 +540,7 @@ public class JSTreeOptions<J extends JSTreeOptions<J>>
 		if (types == null)
 		{
 			types = new TreeMap<>();
-			getPlugins().add(JSTreePlugins.Types);
+			addPlugin(JSTreePlugins.Types);
 		}
 		return types;
 	}
@@ -543,7 +557,7 @@ public class JSTreeOptions<J extends JSTreeOptions<J>>
 		this.types = types;
 		if (types != null)
 		{
-			getPlugins().add(JSTreePlugins.Types);
+			addPlugin(JSTreePlugins.Types);
 		}
 		return (J) this;
 	}
@@ -590,7 +604,7 @@ public class JSTreeOptions<J extends JSTreeOptions<J>>
 		this.unique = unique;
 		if (unique != null)
 		{
-			getPlugins().add(JSTreePlugins.Unique);
+			addPlugin(JSTreePlugins.Unique);
 		}
 		return (J) this;
 	}
@@ -617,7 +631,7 @@ public class JSTreeOptions<J extends JSTreeOptions<J>>
 		this.wholeRowSelection = wholeRowSelection;
 		if (wholeRowSelection)
 		{
-			getPlugins().add(JSTreePlugins.WholeRow);
+			addPlugin(JSTreePlugins.WholeRow);
 		}
 		return (J) this;
 	}

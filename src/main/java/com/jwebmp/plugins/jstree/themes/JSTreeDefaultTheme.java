@@ -16,10 +16,11 @@
  */
 package com.jwebmp.plugins.jstree.themes;
 
-import com.jwebmp.core.base.references.CSSReference;
 import com.jwebmp.core.htmlbuilder.css.themes.Theme;
 
 /**
+ * The default jsTree theme. Its stylesheet is declared by the page configurator, so nothing else is needed.
+ *
  * @author GedMarc
  * @version 1.0
  * @since Aug 27, 2016
@@ -28,11 +29,8 @@ public class JSTreeDefaultTheme
 		extends Theme
 		implements JSTreeTheme
 {
-
-
 	public JSTreeDefaultTheme()
 	{
-		super("JSTreeDefaulTheme", "jstreetheme");
-		getCssReferences().add(new CSSReference("JSTreeDefaultTheme", 3.32, "bower_components/jstree/dist/themes/default/style.css"));
+		super("default", "jstreetheme");
 	}
 }

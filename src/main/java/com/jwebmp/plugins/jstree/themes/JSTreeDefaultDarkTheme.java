@@ -16,10 +16,11 @@
  */
 package com.jwebmp.plugins.jstree.themes;
 
-import com.jwebmp.core.base.references.CSSReference;
 import com.jwebmp.core.htmlbuilder.css.themes.Theme;
 
 /**
+ * The default-dark jsTree theme. Its stylesheet is declared by the page configurator, so nothing else is needed.
+ *
  * @author GedMarc
  * @version 1.0
  * @since Aug 27, 2016
@@ -28,11 +29,8 @@ public class JSTreeDefaultDarkTheme
 		extends Theme
 		implements JSTreeTheme
 {
-
-
 	public JSTreeDefaultDarkTheme()
 	{
 		super("default-dark", "jstreetheme");
-		getCssReferences().add(new CSSReference("JSTreeDefaultDarkTheme", 3.32, "bower_components/jstree/dist/themes/default-dark/style.css"));
 	}
 }

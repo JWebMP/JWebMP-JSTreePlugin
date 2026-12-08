@@ -64,8 +64,10 @@ public class JSTreeDefaultOptions<J extends JSTreeDefaultOptions<J>>
 	 *
 	 * @param plugins
 	 */
-	public void setPlugins(List<String> plugins)
+	@SuppressWarnings("unchecked")
+	public J setPlugins(List<String> plugins)
 	{
 		this.plugins = plugins;
+		return (J) this;
 	}
 }

@@ -106,7 +106,12 @@ public class JSTreeTest
 		data.getNodes()
 		    .add(node);
 
-		Assertions.assertEquals("[{\n" + "  \"id\" : \"id\",\n" + "  \"text\" : \"text\",\n" + "  \"children\" : false\n" + "}]", data.toString());
+		// the order of the properties is decided by the JSON mapper, so assert on the content
+		String json = data.toString();
+		Assertions.assertTrue(json.startsWith("[{") && json.endsWith("}]"), json);
+		Assertions.assertTrue(json.contains("\"id\" : \"id\""), json);
+		Assertions.assertTrue(json.contains("\"text\" : \"text\""), json);
+		Assertions.assertTrue(json.contains("\"children\" : false"), json);
 		System.out.println(data);
 		System.out.println(tree.renderJavascript());
 	}

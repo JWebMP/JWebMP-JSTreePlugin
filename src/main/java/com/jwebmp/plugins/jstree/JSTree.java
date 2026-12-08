@@ -19,10 +19,9 @@ package com.jwebmp.plugins.jstree;
 import com.jwebmp.core.base.client.HttpMethodTypes;
 import com.jwebmp.core.base.html.Div;
 import com.jwebmp.core.htmlbuilder.css.themes.Theme;
-import com.jwebmp.core.implementations.JWebMPSiteBinder;
 import com.jwebmp.core.plugins.ComponentInformation;
-import com.jwebmp.core.plugins.jquery.JQueryPageConfigurator;
 import com.jwebmp.plugins.jstree.enumerations.JSTreeAttributes;
+import com.jwebmp.plugins.jstree.enumerations.JSTreeClientEvent;
 import com.jwebmp.plugins.jstree.enumerations.JSTreePlugins;
 import com.jwebmp.plugins.jstree.features.JSTreeRefreshFeature;
 import com.jwebmp.plugins.jstree.interfaces.IJSTree;
@@ -31,6 +30,7 @@ import com.jwebmp.plugins.jstree.interfaces.JSTreeEvents;
 import com.jwebmp.plugins.jstree.interfaces.JSTreeFeatures;
 import com.jwebmp.plugins.jstree.options.JSTreeNodeOptions;
 import com.jwebmp.plugins.jstree.options.JSTreeSearchOptions;
+import com.jwebmp.plugins.jstree.options.JSTreeSearchOptionsAjax;
 import com.jwebmp.plugins.jstree.options.JSTreeTypesOptions;
 import com.jwebmp.plugins.jstree.options.functions.JSTreeCheckCallbackFunction;
 import com.jwebmp.plugins.jstree.options.functions.JSTreeCoreDataFunction;
@@ -38,7 +38,10 @@ import com.jwebmp.plugins.jstree.themes.JSTreeDefaultTheme;
 import com.jwebmp.plugins.jstree.themes.JSTreeTheme;
 import jakarta.validation.constraints.NotNull;
 
-import static com.guicedee.services.jsonrepresentation.json.StaticStrings.*;
+import java.util.Objects;
+
+import static com.guicedee.modules.services.jsonrepresentation.json.StaticStrings.*;
+import static com.jwebmp.interception.services.StaticStrings.DATA_LOCATION;
 
 /**
  * An implementation of the jsTree project.
@@ -56,7 +59,7 @@ public class JSTree<J extends JSTree<J>>
 		implements com.jwebmp.plugins.jstree.interfaces.IJSTree<J>
 {
 	private final JSTreeList<?> rootList = new JSTreeList<>();
-	private JSTreeFeature feature;
+	private JSTreeFeature<?> feature;
 	private boolean renderTreeAsync;
 	private Class<? extends JSTreeData<?>> renderDataClass;
 
@@ -68,13 +71,66 @@ public class JSTree<J extends JSTree<J>>
 		addFeature(getFeature());
 	}
 
-	public final JSTreeFeature getFeature()
+	public final JSTreeFeature<?> getFeature()
 	{
 		if (feature == null)
 		{
-			feature = new JSTreeFeature(this);
+			feature = new JSTreeFeature<>(this);
 		}
 		return feature;
+	}
+
+	/**
+	 * Registers a client side handler for a jsTree event, for instance {@link JSTreeClientEvent#SelectNode}. The handler body runs in
+	 * the browser and receives the jQuery {@code event} and the jsTree {@code data}. Handlers are bound before the tree is created, so
+	 * {@link JSTreeClientEvent#Ready} is not missed.
+	 *
+	 * @param event
+	 * 		The jsTree event
+	 * @param functionBody
+	 * 		The JavaScript that handles the event
+	 *
+	 * @return this
+	 */
+	@SuppressWarnings("unchecked")
+	@NotNull
+	public J onClientEvent(JSTreeClientEvent event, String functionBody)
+	{
+		Objects.requireNonNull(event, "A jsTree event is required");
+		getFeature().addClientHandler(event.getEventName(), functionBody);
+		return (J) this;
+	}
+
+	/**
+	 * Registers a client side handler for a jsTree event by name, for events that are not in {@link JSTreeClientEvent}.
+	 *
+	 * @param eventName
+	 * 		The jsTree event name, with or without the .jstree namespace
+	 * @param functionBody
+	 * 		The JavaScript that handles the event
+	 *
+	 * @return this
+	 */
+	@SuppressWarnings("unchecked")
+	@NotNull
+	public J onClientEvent(String eventName, String functionBody)
+	{
+		getFeature().addClientHandler(eventName, functionBody);
+		return (J) this;
+	}
+
+	/**
+	 * Enables a plugin once, enabling it again has no effect
+	 */
+	private void addPlugin(JSTreePlugins plugin)
+	{
+		getOptions().addPlugin(plugin);
+	}
+
+	private static String dataUrl(Class<? extends JSTreeData<?>> dataClass)
+	{
+		return DATA_LOCATION.replace(STRING_FORWARD_SLASH, STRING_EMPTY) + "?component=" + dataClass.getCanonicalName()
+		                                                                                              .replace(CHAR_DOT, CHAR_UNDERSCORE);
 	}
 
 	/**
@@ -95,7 +151,6 @@ public class JSTree<J extends JSTree<J>>
 	{
 		if (!isConfigured())
 		{
-			JQueryPageConfigurator.setRequired(true);
 			if (renderTreeAsync)
 			{
 				getOptions().getCore()
@@ -104,9 +159,7 @@ public class JSTree<J extends JSTree<J>>
 
 				getOptions().getCore()
 				            .getData()
-				            .setUrl(JWebMPSiteBinder.getDataLocation()
-				                                    .replace(STRING_FORWARD_SLASH, STRING_EMPTY) + "?component=" + renderDataClass.getCanonicalName()
-				                                                                                                                  .replace(CHAR_DOT, CHAR_UNDERSCORE));
+				            .setUrl(dataUrl(renderDataClass));
 				getOptions().getCore()
 				            .getData()
 				            .setData(new JSTreeCoreDataFunction<>());
@@ -131,18 +184,20 @@ public class JSTree<J extends JSTree<J>>
 	 *
 	 * @param <T>
 	 * @param theme
+	 * 
+	 * @return this
 	 */
 	@Override
-	public <T extends Theme & JSTreeTheme> void setTheme(T theme)
+	@SuppressWarnings("unchecked")
+	public <T extends Theme & JSTreeTheme> J setTheme(T theme)
 	{
-		theme.getCssReferences()
-		     .forEach(this::addCssReference);
 		if (!JSTreeDefaultTheme.class.isAssignableFrom(theme.getClass()))
 		{
 			getOptions().getCore()
 			            .getThemes()
 			            .setName(theme.getName());
 		}
+		return (J) this;
 	}
 
 	/**
@@ -156,8 +211,7 @@ public class JSTree<J extends JSTree<J>>
 	@NotNull
 	public J enableChangedEvents()
 	{
-		getOptions().getPlugins()
-		            .add(JSTreePlugins.Changed);
+		addPlugin(JSTreePlugins.Changed);
 		return (J) this;
 	}
 
@@ -179,8 +233,7 @@ public class JSTree<J extends JSTree<J>>
 	@NotNull
 	public J enableCheckBoxes()
 	{
-		getOptions().getPlugins()
-		            .add(JSTreePlugins.Checkbox);
+		addPlugin(JSTreePlugins.Checkbox);
 
 		getOptions().getCheckbox()
 		            .setKeepSelectedStyle(false);
@@ -199,8 +252,7 @@ public class JSTree<J extends JSTree<J>>
 	@NotNull
 	public J enableConditionalSelect()
 	{
-		getOptions().getPlugins()
-		            .add(JSTreePlugins.ConditionalSelect);
+		addPlugin(JSTreePlugins.ConditionalSelect);
 
 		//TODO the conditional select event
 
@@ -218,8 +270,7 @@ public class JSTree<J extends JSTree<J>>
 	@NotNull
 	public JSTreeCheckCallbackFunction<?> enableContextMenu()
 	{
-		getOptions().getPlugins()
-		            .add(JSTreePlugins.ContextMenu);
+		addPlugin(JSTreePlugins.ContextMenu);
 
 		JSTreeCheckCallbackFunction<?> context = new JSTreeCheckCallbackFunction<>();
 		getOptions().getCore()
@@ -238,8 +289,7 @@ public class JSTree<J extends JSTree<J>>
 	@NotNull
 	public JSTreeCheckCallbackFunction<?> enableDragAndDrop()
 	{
-		getOptions().getPlugins()
-		            .add(JSTreePlugins.DnD);
+		addPlugin(JSTreePlugins.DnD);
 		JSTreeCheckCallbackFunction<?> context = new JSTreeCheckCallbackFunction<>();
 		getOptions().getCore()
 		            .setCheckCallback(context);
@@ -256,8 +306,7 @@ public class JSTree<J extends JSTree<J>>
 	@NotNull
 	public J enableClientSideSorting()
 	{
-		getOptions().getPlugins()
-		            .add(JSTreePlugins.Sort);
+		addPlugin(JSTreePlugins.Sort);
 		return (J) this;
 	}
 
@@ -273,8 +322,7 @@ public class JSTree<J extends JSTree<J>>
 	@NotNull
 	public J enableStateKeeping(String stateKey)
 	{
-		getOptions().getPlugins()
-		            .add(JSTreePlugins.State);
+		addPlugin(JSTreePlugins.State);
 		getOptions().getState()
 		            .setKey(stateKey);
 		return (J) this;
@@ -295,8 +343,7 @@ public class JSTree<J extends JSTree<J>>
 	@Override
 	public JSTreeTypesOptions<?> registerType(String typeName, JSTreeTypesOptions<?> typesOptions)
 	{
-		getOptions().getPlugins()
-		            .add(JSTreePlugins.Types);
+		addPlugin(JSTreePlugins.Types);
 		getOptions().getTypes()
 		            .put(typeName, typesOptions);
 
@@ -314,8 +361,7 @@ public class JSTree<J extends JSTree<J>>
 	@NotNull
 	public J enableForcedUniqueness()
 	{
-		getOptions().getPlugins()
-		            .add(JSTreePlugins.Unique);
+		addPlugin(JSTreePlugins.Unique);
 
 		return (J) this;
 	}
@@ -330,8 +376,7 @@ public class JSTree<J extends JSTree<J>>
 	@NotNull
 	public J enableWholeRowSelection()
 	{
-		getOptions().getPlugins()
-		            .add(JSTreePlugins.WholeRow);
+		addPlugin(JSTreePlugins.WholeRow);
 
 		return (J) this;
 	}
@@ -349,10 +394,9 @@ public class JSTree<J extends JSTree<J>>
 	@NotNull
 	public JSTreeCheckCallbackFunction<?> enableAjaxDataChildrenLazyLoading(Class<? extends JSTreeData<?>> renderDataClass)
 	{
-		getOptions().getPlugins()
-		            .add(JSTreePlugins.Massload);
-		getOptions().getPlugins()
-		            .add(JSTreePlugins.State);
+		Objects.requireNonNull(renderDataClass, "A data provider class is required for lazy loading");
+		addPlugin(JSTreePlugins.Massload);
+		addPlugin(JSTreePlugins.State);
 
 		setRenderAsync(renderDataClass);
 
@@ -360,9 +404,7 @@ public class JSTree<J extends JSTree<J>>
 		            .setType(HttpMethodTypes.POST);
 
 		getOptions().getMassLoad()
-		            .setUrl(JWebMPSiteBinder.getDataLocation()
-		                                    .replace(STRING_FORWARD_SLASH, STRING_EMPTY) + "?component=" + renderDataClass.getCanonicalName()
-		                                                                                                                  .replace(CHAR_DOT, CHAR_UNDERSCORE));
+		            .setUrl(dataUrl(renderDataClass));
 		getOptions().getMassLoad()
 		            .setData(new JSTreeCoreDataFunction<>());
 
@@ -384,6 +426,7 @@ public class JSTree<J extends JSTree<J>>
 	@NotNull
 	public J setRenderAsync(Class<? extends JSTreeData<?>> dataProvider)
 	{
+		Objects.requireNonNull(dataProvider, "A data provider class is required to render the tree asynchronously");
 		renderTreeAsync = true;
 		renderDataClass = dataProvider;
 		return (J) this;
@@ -400,18 +443,21 @@ public class JSTree<J extends JSTree<J>>
 	@NotNull
 	public JSTreeSearchOptions<?> enableSearch()
 	{
-		getOptions().getPlugins()
-		            .add(JSTreePlugins.Search);
+		addPlugin(JSTreePlugins.Search);
 
 		JSTreeSearchOptions<?> searchOptions = new JSTreeSearchOptions<>();
-		searchOptions.getAjax()
-		             .setType(HttpMethodTypes.POST);
-		searchOptions.getAjax()
-		             .setUrl(JWebMPSiteBinder.getDataLocation()
-		                                     .replace(STRING_FORWARD_SLASH, STRING_EMPTY) + "?component=" + renderDataClass.getCanonicalName()
-		                                                                                                                   .replace(CHAR_DOT, CHAR_UNDERSCORE));
-		searchOptions.getAjax()
-		             .setData(new JSTreeCoreDataFunction<>());
+		if (renderDataClass != null)
+		{
+			// the search is served by the same data provider as the tree, without one the search is done in the browser
+			searchOptions.setAjax(new JSTreeSearchOptionsAjax<>());
+			searchOptions.getAjax()
+			             .setType(HttpMethodTypes.POST);
+			searchOptions.getAjax()
+			             .setUrl(dataUrl(renderDataClass));
+			searchOptions.getAjax()
+			             .setData(new JSTreeCoreDataFunction<>());
+		}
+		getOptions().setSearch(searchOptions);
 		return searchOptions;
 	}
 

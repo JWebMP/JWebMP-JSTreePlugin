@@ -10,8 +10,8 @@ import com.jwebmp.plugins.jstree.options.JSTreeNodeOptions;
 
 import jakarta.validation.constraints.NotNull;
 
-import static com.guicedee.services.jsonrepresentation.json.StaticStrings.STRING_EMPTY;
-import static com.jwebmp.core.utilities.StaticStrings.*;
+import static com.guicedee.modules.services.jsonrepresentation.json.StaticStrings.STRING_EMPTY;
+import static com.guicedee.modules.services.jsonrepresentation.json.StaticStrings.*;
 
 public class JSTreeListItem<J extends JSTreeListItem<J>>
 		extends ListItem<J>
@@ -60,11 +60,7 @@ public class JSTreeListItem<J extends JSTreeListItem<J>>
 	public JSTreeList<? extends JSTreeList<?>> asParent()
 	{
 		asParent = true;
-		if (childItems == null)
-		{
-			childItems = new JSTreeList<>();
-		}
-		return childItems;
+		return getChildItems();
 	}
 
 	@Override
@@ -162,23 +158,26 @@ public class JSTreeListItem<J extends JSTreeListItem<J>>
 	@Override
 	public void preConfigure()
 	{
-		String dataValue = options == null ? STRING_EMPTY : options.toString(true);
-		if (asLink)
+		if (!isConfigured())
 		{
-			link = new Link<>();
-			if (!dataValue.isEmpty())
+			String dataValue = options == null ? STRING_EMPTY : options.toString(true);
+			if (asLink)
 			{
-				link.addAttribute(JSTreeAttributes.Data_JsTree.toString(), dataValue);
+				link = new Link<>();
+				if (!dataValue.isEmpty())
+				{
+					link.addAttribute(JSTreeAttributes.Data_JsTree.toString(), dataValue);
+				}
+				add(link);
 			}
-			add(link);
-		}
-		else
-		{
-			if (!dataValue.isEmpty())
+			else
 			{
-				addAttribute(JSTreeAttributes.Data_JsTree.toString(), dataValue);
+				if (!dataValue.isEmpty())
+				{
+					addAttribute(JSTreeAttributes.Data_JsTree.toString(), dataValue);
+				}
+				setInvertColonRender(true);
 			}
-			setInvertColonRender(true);
 		}
 		super.preConfigure();
 	}

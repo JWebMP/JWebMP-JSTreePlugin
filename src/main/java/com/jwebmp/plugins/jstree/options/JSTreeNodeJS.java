@@ -178,10 +178,11 @@ public class JSTreeNodeJS<J extends JSTreeNodeJS<J>>
 	 *
 	 * @return
 	 */
-	public JSTreeNodeJS<?> setChildNodes(JSTreeData<?> childNodes)
+	@SuppressWarnings("unchecked")
+	public J setChildNodes(JSTreeData<?> childNodes)
 	{
 		this.childNodes = childNodes;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -201,10 +202,11 @@ public class JSTreeNodeJS<J extends JSTreeNodeJS<J>>
 	 *
 	 * @return
 	 */
-	public JSTreeNodeJS<?> setId(String id)
+	@SuppressWarnings("unchecked")
+	public J setId(String id)
 	{
 		this.id = id;
-		return this;
+		return (J) this;
 
 	}
 
@@ -225,10 +227,11 @@ public class JSTreeNodeJS<J extends JSTreeNodeJS<J>>
 	 *
 	 * @return
 	 */
-	public JSTreeNodeJS<?> setText(String text)
+	@SuppressWarnings("unchecked")
+	public J setText(String text)
 	{
 		this.text = text;
-		return this;
+		return (J) this;
 
 	}
 
@@ -257,10 +260,11 @@ public class JSTreeNodeJS<J extends JSTreeNodeJS<J>>
 	 *
 	 * @return
 	 */
-	public JSTreeNodeJS<?> setState(JSTreeNodeStateOptions<?> state)
+	@SuppressWarnings("unchecked")
+	public J setState(JSTreeNodeStateOptions<?> state)
 	{
 		this.state = state;
-		return this;
+		return (J) this;
 	}
 
 	/**
@@ -280,10 +284,11 @@ public class JSTreeNodeJS<J extends JSTreeNodeJS<J>>
 	 *
 	 * @return
 	 */
-	public JSTreeNodeJS<?> setTypeName(String typeName)
+	@SuppressWarnings("unchecked")
+	public J setTypeName(String typeName)
 	{
 		this.typeName = typeName;
-		return this;
+		return (J) this;
 	}
 
 	@Override

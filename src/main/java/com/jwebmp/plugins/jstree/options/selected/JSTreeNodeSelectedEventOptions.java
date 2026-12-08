@@ -12,8 +12,10 @@ public class JSTreeNodeSelectedEventOptions<J extends JSTreeNodeSelectedEventOpt
 		return selected;
 	}
 
-	public void setSelected(JSTreeNodeSelectedOptions<?> selected)
+	@SuppressWarnings("unchecked")
+	public J setSelected(JSTreeNodeSelectedOptions<?> selected)
 	{
 		this.selected = selected;
+		return (J) this;
 	}
 }

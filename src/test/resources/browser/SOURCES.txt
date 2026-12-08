@@ -1,0 +1,7 @@
+Third party files used by JSTreeBrowserIntegrationTest. They are the unmodified npm distribution files, all MIT licensed.
+
+jquery-4.0.0.min.js              npm jquery 4.0.0  dist/jquery.min.js
+jquery-4.1.0.min.js              npm jquery 4.1.0  dist/jquery.min.js (the newest 4.x, resolved by ^4.0.0 of the jQuery plugin)
+jquery-migrate-4.0.2.js          npm jquery-migrate 4.0.2  dist/jquery-migrate.js
+jstree-3.3.17.min.js             npm jstree 3.3.17  dist/jstree.min.js
+jstree-3.3.17-default.min.css    npm jstree 3.3.17  dist/themes/default/style.min.css

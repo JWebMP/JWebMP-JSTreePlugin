@@ -32,8 +32,8 @@ import com.jwebmp.plugins.jstree.options.enumerations.JSTreeDragAndDropInsidePos
 @ComponentInformation(name = "JS Tree Drag And Drop Plugin",
 		description = "This plugin makes it possible to drag and drop tree nodes and rearrange the tree.",
 		url = "https://www.jstree.com/plugins/")
-public class JSTreeDragAndDropOptions
-		extends JavaScriptPart<JSTreeDragAndDropOptions>
+public class JSTreeDragAndDropOptions<J extends JSTreeDragAndDropOptions<J>>
+		extends JavaScriptPart<J>
 {
 	/**
 	 * a boolean indicating if a copy should be possible while dragging (by pressint the meta key or Ctrl). Defaults to true.
@@ -120,9 +120,11 @@ public class JSTreeDragAndDropOptions
 	 *
 	 * @param copy
 	 */
-	public void setCopy(Boolean copy)
+	@SuppressWarnings("unchecked")
+	public J setCopy(Boolean copy)
 	{
 		this.copy = copy;
+		return (J) this;
 	}
 
 	/**
@@ -140,9 +142,11 @@ public class JSTreeDragAndDropOptions
 	 *
 	 * @param openTimeout
 	 */
-	public void setOpenTimeout(Integer openTimeout)
+	@SuppressWarnings("unchecked")
+	public J setOpenTimeout(Integer openTimeout)
 	{
 		this.openTimeout = openTimeout;
+		return (J) this;
 	}
 
 	/**
@@ -164,9 +168,11 @@ public class JSTreeDragAndDropOptions
 	 *
 	 * @param isDraggable
 	 */
-	public void setIsDraggable(JavascriptLiteralFunction<?> isDraggable)
+	@SuppressWarnings("unchecked")
+	public J setIsDraggable(JavascriptLiteralFunction<?> isDraggable)
 	{
 		this.isDraggable = isDraggable;
+		return (J) this;
 	}
 
 	/**
@@ -184,9 +190,11 @@ public class JSTreeDragAndDropOptions
 	 *
 	 * @param checkWhileDragging
 	 */
-	public void setCheckWhileDragging(Boolean checkWhileDragging)
+	@SuppressWarnings("unchecked")
+	public J setCheckWhileDragging(Boolean checkWhileDragging)
 	{
 		this.checkWhileDragging = checkWhileDragging;
+		return (J) this;
 	}
 
 	/**
@@ -204,9 +212,11 @@ public class JSTreeDragAndDropOptions
 	 *
 	 * @param alwaysCopy
 	 */
-	public void setAlwaysCopy(Boolean alwaysCopy)
+	@SuppressWarnings("unchecked")
+	public J setAlwaysCopy(Boolean alwaysCopy)
 	{
 		this.alwaysCopy = alwaysCopy;
+		return (J) this;
 	}
 
 	/**
@@ -224,9 +234,11 @@ public class JSTreeDragAndDropOptions
 	 *
 	 * @param insidePosition
 	 */
-	public void setInsidePosition(JSTreeDragAndDropInsidePosition insidePosition)
+	@SuppressWarnings("unchecked")
+	public J setInsidePosition(JSTreeDragAndDropInsidePosition insidePosition)
 	{
 		this.insidePosition = insidePosition;
+		return (J) this;
 	}
 
 	/**
@@ -248,9 +260,11 @@ public class JSTreeDragAndDropOptions
 	 *
 	 * @param dragSelection
 	 */
-	public void setDragSelection(Boolean dragSelection)
+	@SuppressWarnings("unchecked")
+	public J setDragSelection(Boolean dragSelection)
 	{
 		this.dragSelection = dragSelection;
+		return (J) this;
 	}
 
 	/**
@@ -272,9 +286,11 @@ public class JSTreeDragAndDropOptions
 	 *
 	 * @param touch
 	 */
-	public void setTouch(String touch)
+	@SuppressWarnings("unchecked")
+	public J setTouch(String touch)
 	{
 		this.touch = touch;
+		return (J) this;
 	}
 
 	/**
@@ -296,9 +312,11 @@ public class JSTreeDragAndDropOptions
 	 *
 	 * @param largeDropTarget
 	 */
-	public void setLargeDropTarget(Boolean largeDropTarget)
+	@SuppressWarnings("unchecked")
+	public J setLargeDropTarget(Boolean largeDropTarget)
 	{
 		this.largeDropTarget = largeDropTarget;
+		return (J) this;
 	}
 
 	/**
@@ -320,9 +338,11 @@ public class JSTreeDragAndDropOptions
 	 *
 	 * @param largeDragTarget
 	 */
-	public void setLargeDragTarget(Boolean largeDragTarget)
+	@SuppressWarnings("unchecked")
+	public J setLargeDragTarget(Boolean largeDragTarget)
 	{
 		this.largeDragTarget = largeDragTarget;
+		return (J) this;
 	}
 
 	/**
@@ -340,9 +360,11 @@ public class JSTreeDragAndDropOptions
 	 *
 	 * @param useHtml5
 	 */
-	public void setUseHtml5(Boolean useHtml5)
+	@SuppressWarnings("unchecked")
+	public J setUseHtml5(Boolean useHtml5)
 	{
 		this.useHtml5 = useHtml5;
+		return (J) this;
 	}
 
 }

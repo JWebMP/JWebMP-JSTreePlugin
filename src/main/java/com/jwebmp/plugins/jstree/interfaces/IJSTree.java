@@ -21,7 +21,7 @@ public interface IJSTree<J extends JSTree<J>>
 	 * @param <J2>
 	 * @param theme
 	 */
-	<J2 extends Theme & JSTreeTheme> void setTheme(J2 theme);
+	<J2 extends Theme & JSTreeTheme> J setTheme(J2 theme);
 
 	/**
 	 * This plugin adds additional information about selection changes. Once included in the plugins config option, each changed.jstree event data will contain a new property named

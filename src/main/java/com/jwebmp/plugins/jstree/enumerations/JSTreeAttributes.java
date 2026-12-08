@@ -18,9 +18,9 @@ package com.jwebmp.plugins.jstree.enumerations;
 
 import com.jwebmp.core.base.html.interfaces.AttributeDefinitions;
 
-import static com.guicedee.services.jsonrepresentation.json.StaticStrings.CHAR_DASH;
-import static com.guicedee.services.jsonrepresentation.json.StaticStrings.CHAR_UNDERSCORE;
-import static com.jwebmp.core.utilities.StaticStrings.*;
+import static com.guicedee.modules.services.jsonrepresentation.json.StaticStrings.CHAR_DASH;
+import static com.guicedee.modules.services.jsonrepresentation.json.StaticStrings.CHAR_UNDERSCORE;
+import static com.guicedee.modules.services.jsonrepresentation.json.StaticStrings.*;
 
 /**
  * @author GedMarc

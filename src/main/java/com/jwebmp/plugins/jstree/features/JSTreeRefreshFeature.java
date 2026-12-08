@@ -33,7 +33,7 @@ public class JSTreeRefreshFeature
 {
 	
 	
-	public JSTreeRefreshFeature(JSTree tree)
+	public JSTreeRefreshFeature(JSTree<?> tree)
 	{
 		super("JSTreeRefreshFeature", tree);
 	}
